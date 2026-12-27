@@ -32,7 +32,7 @@ with sync_playwright() as p:
         window.process={isMainFrame:true};
         const ipc=require().ipcRenderer,invoke=ipc.invoke;
         ipc.invoke=(channel,op,...args)=>channel!=='ael:manager:v1'?invoke(channel,op,...args):
-          op==='start'?[{id:'test.manager',code}]:[{id:'test.manager',name:'对话管理',version:'2.0.0',enabled:true,status:'已启用'}];
+          op==='start'?[{id:'test.manager',code}]:[{id:'test.manager',name:'对话管理',version:'2.0.1',enabled:true,status:'已启用'}];
         window.require=()=>({ipcRenderer:ipc,webFrame:{executeJavaScript:async()=>null}});
     }''',source.replace("mode:'closed'","mode:'open'"))
     loader=(Path(__file__).resolve().parents[1]/'preload.cjs').read_text(encoding='utf8')
@@ -41,6 +41,11 @@ with sync_playwright() as p:
     page.get_by_text('设置',exact=True).click()
     nav = page.locator('.ael-entry').last
     nav.click()
+    expect(nav).to_have_attribute('aria-current', 'page')
+    expect(nav.locator('span')).to_have_class('transition-colors select-none truncate flex-1 text-foreground')
+    for icon in page.locator('.ael-entry svg').all():
+        expect(icon).to_have_attribute('width','16')
+        expect(icon).to_have_attribute('height','16')
     native = page.get_by_text('Native', exact=True)
     expect(native).to_be_hidden()
     if os.getenv('CM_SCREEN'):

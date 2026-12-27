@@ -3,6 +3,7 @@
  const {ipcRenderer:ipc,webFrame}=require('electron'), channel='local-projects-v1';
  const listSelector='[data-testid="conversation-list-sidebar"]';
  const host=document.createElement('div');
+ host.className='text-foreground font-normal';
  host.style.cssText='flex:none;min-width:0;width:100%;-webkit-app-region:no-drag';
  const root=host.attachShadow({mode:'closed'});
  function el(parent,tag,text='',cls=''){
@@ -12,21 +13,21 @@
    const b=el(parent,'button',label,cls);b.title=tip;b.setAttribute('aria-label',tip);b.onclick=fn;return b;
  }
  el(root,'style',`
- :host{display:block;font:13px/1.5 "Segoe UI","Microsoft YaHei",sans-serif;--tint:color-mix(in srgb,currentColor 8%,transparent);--line:color-mix(in srgb,currentColor 15%,transparent);--accent:light-dark(#365fc4,#a5c5ff)}
+ :host{display:block;font:inherit;color:inherit;--tint:color-mix(in srgb,currentColor 8%,transparent);--line:color-mix(in srgb,currentColor 15%,transparent);--accent:light-dark(#365fc4,#a5c5ff)}
  *{box-sizing:border-box}button,input{color:inherit;font:inherit}button{background:none;border:0;cursor:pointer;border-radius:6px;padding:4px 7px;flex:none;white-space:nowrap}
  button:hover,label:hover,.active{background:var(--tint)}button:focus-visible,input:focus{outline:2px solid var(--accent);outline-offset:-2px}
  .panel{margin:0}
  .row,label{display:flex;align-items:center;gap:3px;min-width:0}
  .grow{flex:1;min-width:0;text-align:left;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
- .head{display:flex;align-items:center;gap:8px;padding:6px 10px;font-size:14px;font-weight:500;min-height:32px}
+ .head{display:flex;align-items:center;gap:8px;padding:6px 10px;font-size:inherit;font-weight:400;min-height:32px}
  .tree{margin:0 4px}.tree:empty{display:none}
  select{background:Canvas;color:CanvasText;border:1px solid var(--line);border-radius:8px;padding:7px;font:inherit;max-width:48%}
  .action{padding-top:12px;border-top:1px solid var(--line);gap:8px}.entry{padding:3px 6px;border-radius:7px}.entry:hover{background:var(--tint)}.entry button:hover{background:none}
  input[type=checkbox]{accent-color:#547ce8;cursor:pointer;width:15px;height:15px}
  button:disabled{opacity:.5;cursor:default}.entry small{flex:none}
- .hint{overflow-wrap:anywhere}h3{overflow-wrap:anywhere}.icon{font-size:17px;line-height:20px}
+ .hint{overflow-wrap:anywhere}h3{overflow-wrap:anywhere}.icon{display:grid;place-items:center;width:26px;height:26px;padding:0}.panel svg{flex:none;pointer-events:none}
  .tree{max-height:34vh;overflow:auto;scrollbar-width:thin}.count,small{opacity:.65;font-size:11px}
- .folder{color:var(--accent);font-weight:500}.item{padding-left:15px;margin:1px 0}.item button:first-child{font-size:12px}
+ .folder{color:var(--accent);font-weight:500}.item{padding-left:15px;margin:1px 0}
  .hint{opacity:.68;padding:6px 8px;font-size:12px}
  dialog{background:Canvas;color:CanvasText;width:min(500px,90vw);border:1px solid var(--line);border-radius:15px;padding:20px;box-shadow:0 12px 50px #0003}
  dialog::backdrop{background:#1115}h3{font-size:16px;margin:0 0 14px}
@@ -42,10 +43,10 @@
  :host([data-moving]) *{cursor:grabbing!important}
  .ghost::before{content:"⠿";margin-right:5px}
  .group.over,.row.over{outline:2px solid var(--accent);outline-offset:-2px}
- .group .folder{color:inherit}.group .icon{font-size:14px;padding:2px 4px}
+ .group .folder{color:inherit;display:flex;align-items:center;gap:4px;padding-left:2px}.folder span{overflow:hidden;text-overflow:ellipsis}
  .group .item{padding-left:11px}.dot{width:7px;height:7px;flex:none;border-radius:50%}
  .item{padding:1px 6px;border-radius:6px}.item:hover{background:var(--tint)}
- .item button{padding:4px;font-size:13px}
+ .item button{padding:4px;font-size:inherit}
  .caption{font-size:12px;opacity:.78;margin:12px 0 5px}
  select.known{max-width:100%;width:100%;margin:6px 0}
  .notice:not(:empty){padding:4px 8px;background:var(--tint);font-size:12px;border-radius:7px}
@@ -69,16 +70,21 @@
  function current(){
    return document.querySelector(listSelector+' [data-selected="true"][data-cascade-id]')?.dataset.cascadeId || location.pathname.match(/\/c\/([\w.-]+)/)?.[1] || '';
  }
+ function glyph(button,name,size=16){
+   const paths={chat:'M5 4h14q2 0 2 2v10q0 2-2 2H9l-6 4V6q0-2 2-2ZM8 9h8m-8 4h5',
+     down:'M6 9l6 6 6-6',right:'M9 6l6 6-6 6',plus:'M5 12h14M12 5v14',
+     more:'M5 12h.1M12 12h.1M19 12h.1'};
+   const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+   for(const [k,v] of Object.entries({width:size,height:size,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor','stroke-width':name==='more'?3:1.8,'stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':true}))svg.setAttribute(k,v);
+   const path=document.createElementNS(svg.namespaceURI,'path');
+   path.setAttribute('d',paths[name]);svg.append(path);button.prepend(svg);
+ }
  function render(){
    head.replaceChildren();tree.replaceChildren();tree.hidden=hidden;
    const manageBtn=btn(head,'对话管理','对话管理',manage,'grow head');
-   const icon=document.createElementNS('http://www.w3.org/2000/svg','svg');
-   icon.setAttribute('viewBox','0 0 24 24');icon.setAttribute('width','16');icon.setAttribute('height','16');
-   const path=document.createElementNS(icon.namespaceURI,'path');
-   path.setAttribute('d','M4 4h16a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H10l-6 4v-4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1ZM7 9h10M7 13h6');
-   path.setAttribute('stroke','currentColor');path.setAttribute('stroke-width','1.6');path.setAttribute('stroke-linejoin','round');path.setAttribute('fill','none');icon.append(path);manageBtn.prepend(icon);
-   if(data?.groups.length)btn(head,hidden?'▸':'▾','折叠或展开分组',()=>{hidden=!hidden;render();saveFold()});
-   btn(head,'＋','新建项目',()=>edit(),'icon');
+   glyph(manageBtn,'chat',16);
+   if(data?.groups.length)glyph(btn(head,'','折叠或展开分组',()=>{hidden=!hidden;render();saveFold()},'icon'),hidden?'right':'down');
+   glyph(btn(head,'','新建项目',()=>edit(),'icon'),'plus');
    if(!data)return;
    selected=current();
 
@@ -90,10 +96,12 @@
        box.style.borderLeftColor=p.color;
      }
      const row=el(box,'div','','row'),fold=closed.has(p.id);
-     btn(row,(fold?'▸  ':'▾  ')+p.name,p.name,()=>{fold?closed.delete(p.id):closed.add(p.id);render();saveFold()},'grow folder');
+     const folder=btn(row,'',p.name,()=>{fold?closed.delete(p.id):closed.add(p.id);render();saveFold()},'grow folder');
+     glyph(folder,fold?'right':'down');el(folder,'span',p.name);folder.setAttribute('aria-expanded',String(!fold));
      if(prefs.counts)el(row,'span',String(p.items.length),'count');
-     btn(row,'＋','在「'+p.name+'」新建对话',()=>newChat(p),'icon');
-     const more=btn(row,'···','管理「'+p.name+'」',()=>projectMenu(p,more));
+     glyph(btn(row,'','在「'+p.name+'」新建对话',()=>newChat(p),'icon'),'plus');
+     const more=btn(row,'','管理「'+p.name+'」',()=>projectMenu(p,more),'icon');
+     glyph(more,'more');
      more.setAttribute('aria-haspopup','menu');
      more.setAttribute('aria-expanded','false');
      if(!fold)for(const i of p.items)conversation(box,i,p);
@@ -951,27 +959,24 @@
  }
  let settingsPanel,feedback;
  function settingsPage(){
-   const shadow=settingsPanel.attachShadow({mode:'closed'});
-   el(shadow,'style',`:host{font:14px/1.5 "Segoe UI","Microsoft YaHei",sans-serif;--line:color-mix(in srgb,currentColor 13%,transparent);--blue:light-dark(#2463c5,#89b4ff)}
-main{max-width:740px;margin:auto;padding:28px clamp(18px,5%,54px) 60px}
-header,footer,label{display:flex;align-items:center;gap:12px}header,label{justify-content:space-between}
-header{margin-bottom:20px}h1{font-size:22px;margin:0;font-weight:600}h2{font-size:14px;margin:24px 0 9px;font-weight:600}
-section{border:1px solid var(--line);border-radius:13px}label{padding:13px 16px}label+label{border-top:1px solid var(--line)}
-label div{flex:1}small{display:block;font-size:12px;opacity:.7;margin-top:3px}label:has(:disabled){opacity:.48}
-input{cursor:pointer;accent-color:var(--blue)}input:disabled{cursor:default}
-input[type=checkbox]{appearance:none;flex:none;width:34px;height:20px;margin:0;background:color-mix(in srgb,currentColor 34%,transparent);border-radius:20px;padding:3px;color:inherit}
-input:checked{background:var(--blue)}input[type=checkbox]:before{content:"";display:block;width:14px;height:14px;background:Canvas;border-radius:50%}input:checked:before{transform:translateX(14px)}
-input[type=range]{width:min(35%,160px)}output{width:40px;text-align:right;font-variant-numeric:tabular-nums}
-footer{margin:12px 0;flex-wrap:wrap}[hidden]{display:none}button{cursor:pointer;color:inherit;font:inherit;font-size:13px;background:none;border:1px solid var(--line);border-radius:8px;padding:6px 12px}button:hover{background:var(--line)}header button{border:none;color:var(--blue)}`);
-   const main=el(shadow,'main'),top=el(main,'header');
-   el(top,'h1','对话管理');
-   btn(top,'v2.0.0 ↗','查看 GitHub 版本记录',()=>ipc.invoke(prefsChannel,'releases').catch(()=>syncControls('无法打开版本页面')));
+   const main=el(settingsPanel,'main','','ael-cm p-6 w-full max-w-2xl mx-auto text-foreground');
+   el(main,'style',`.ael-cm{--blue:var(--color-primary,light-dark(#2463c5,#89b4ff))}
+.ael-cm label:has(:disabled){opacity:.48}
+.ael-cm input{cursor:pointer;accent-color:var(--blue)}.ael-cm input:disabled{cursor:default}
+.ael-cm input[type=checkbox]{appearance:none;flex:none;width:32px;height:18px;margin:0;background:color-mix(in srgb,currentColor 22%,transparent);border-radius:20px;padding:3px;color:inherit}
+.ael-cm input[type=checkbox]:checked{background:var(--blue)}.ael-cm input[type=checkbox]:before{content:"";display:block;width:12px;height:12px;background:Canvas;border-radius:50%}.ael-cm input:checked:before{transform:translateX(14px)}
+.ael-cm input[type=range]{width:min(35%,160px)}.ael-cm output{width:40px;text-align:right;font-variant-numeric:tabular-nums}
+.ael-cm footer{display:flex;align-items:center;gap:12px;margin:12px 0;flex-wrap:wrap}.ael-cm [hidden]{display:none}
+.ael-cm button{cursor:pointer;border-radius:8px;padding:5px 10px}.ael-cm footer button{border:1px solid color-mix(in srgb,currentColor 15%,transparent)}.ael-cm button:hover{background:color-mix(in srgb,currentColor 8%,transparent)}`);
+   const top=el(main,'header','','flex items-center justify-between gap-4 mb-6');
+   el(top,'h2','对话管理','m-0 text-2xl font-medium truncate');
+   btn(top,'v2.0.1 ↗','查看 GitHub 版本记录',()=>ipc.invoke(prefsChannel,'releases').catch(()=>syncControls('无法打开版本页面')),'text-sm text-muted-foreground');
    for(const [name,...rows] of sections){
-     if(name!=='常规')el(main,'h2',name);
-     const card=el(main,'section');
+     if(name!=='常规')el(main,'h3',name,'m-0 mt-6 mb-2 font-medium');
+     const card=el(main,'section','','agy-card rounded-xl border border-border overflow-hidden divide-y divide-border');
      for(const [key,title,desc,parent] of rows){
-       const row=el(card,'label'),text=el(row,'div');
-       el(text,'span',title);if(desc)el(text,'small',desc);
+       const row=el(card,'label','','flex items-center justify-between gap-4 px-3 py-2 cursor-pointer'),text=el(row,'div','','min-w-0 flex-1 flex flex-col gap-0.5');
+       el(text,'span',title);if(desc)el(text,'span',desc,'text-sm text-muted-foreground');
        const input=el(row,'input');input.setAttribute('aria-label',title);
        let value;
        if(key==='opacity'){
@@ -986,8 +991,8 @@ footer{margin:12px 0;flex-wrap:wrap}[hidden]{display:none}button{cursor:pointer;
        controls.set(key,{input,value,parent});
      }
    }
-   el(main,'h2','设置管理');
-   el(main,'small','仅导入或导出功能开关和外观设置，不含项目、目录及对话。');
+   el(main,'h3','设置管理','m-0 mt-6 mb-2 font-medium');
+   el(main,'small','仅导入或导出功能开关和外观设置，不含项目、目录及对话。','text-sm text-muted-foreground');
    const actions=el(main,'footer'),picker=el(actions,'input');
    picker.type='file';picker.accept='.json';picker.hidden=true;
    picker.onchange=()=>{importPrefs(picker.files[0]);picker.value=''};

@@ -10,19 +10,13 @@
    const b=el(parent,'button',label,cls);b.type='button';b.onclick=fn;return b;
  }
  function manager(panel){
-   const shadow=panel.attachShadow({mode:'closed'});
-   el(shadow,'style',`main{font:14px/1.6 "Segoe UI","Microsoft YaHei",sans-serif;margin:auto;max-width:740px;padding:30px 5%}
-   header,article,footer{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-   h1{font-size:22px;margin:0}p,small{opacity:.72}article{border:1px solid color-mix(in srgb,currentColor 15%,transparent);margin-top:16px;padding:18px;border-radius:14px}
-   strong{font-size:16px}small{display:block;margin-top:4px}
-   button{color:inherit;font:inherit;cursor:pointer;background:none;padding:6px 12px;border:1px solid color-mix(in srgb,currentColor 20%,transparent);border-radius:8px}
-   button:hover{background:color-mix(in srgb,currentColor 10%,transparent)}header button{background:#335fc6;color:white}header button:hover{background:#2547ac}
-   output{color:light-dark(#9c4400,#ffd095)}`);
-   const main=el(shadow,'main'),top=el(main,'header');
-   el(top,'h1','扩展管理');
-   btn(top,'＋ 安装扩展',()=>refresh('install'));
-   el(main,'p','更改将在完全退出并重新启动 Antigravity 后生效。只安装可信来源的扩展。');
-   const out=el(main,'output'),list=el(main,'div');
+   const main=el(panel,'main','','p-6 w-full max-w-2xl mx-auto text-foreground');
+   const top=el(main,'header','','flex items-center justify-between gap-4');
+   el(top,'h2','扩展管理','m-0 font-medium text-2xl truncate');
+   btn(top,'安装扩展',()=>refresh('install'),'cursor-pointer bg-primary text-primary-foreground rounded-lg px-3 py-1.5 shrink-0 font-medium hover:opacity-80');
+   el(main,'p','完全退出并重新启动 Antigravity 后生效。请只安装可信来源的扩展。','m-0 mt-1 text-muted-foreground');
+   const out=el(main,'output','','text-muted-foreground'),list=el(main,'div','','mt-6 space-y-4');
+   const action='cursor-pointer rounded-lg border border-border text-foreground px-3 py-1 hover:bg-sidebar-muted';
    async function refresh(op='list',id){
      try{
        const rows=await request(op,id);
@@ -30,12 +24,13 @@
        list.replaceChildren();
        if(!rows.length)el(list,'p','暂无扩展');
        for(const r of rows){
-         const card=el(list,'article'),info=el(card,'div'),actions=el(card,'footer');
-         el(info,'strong',r.name+'  ·  v'+r.version);
-         el(info,'small',r.id+'   /   '+(failed.has(r.id)?'界面加载失败':r.status));
-         if(pages.has(r.id))btn(actions,'设置',()=>openSettings(r.id));
-         btn(actions,r.enabled?'停用':'启用',()=>refresh(r.enabled?'disable':'enable',r.id));
-         btn(actions,'卸载',()=>refresh('remove',r.id));
+         const card=el(list,'article','','agy-card rounded-xl border border-border flex flex-wrap gap-4 items-center justify-between px-3 py-2'),info=el(card,'div','','min-w-0'),actions=el(card,'footer','','flex items-center gap-2');
+         el(info,'span',r.name,'font-medium');
+         el(info,'span','v'+r.version,'ml-2 text-sm text-muted-foreground');
+         el(info,'div',r.id+'   /   '+(failed.has(r.id)?'界面加载失败':r.status),'text-sm text-muted-foreground break-all');
+         if(pages.has(r.id))btn(actions,'设置',()=>openSettings(r.id),action);
+         btn(actions,r.enabled?'停用':'启用',()=>refresh(r.enabled?'disable':'enable',r.id),action);
+         btn(actions,'卸载',()=>refresh('remove',r.id),action);
        }
      }catch{out.textContent='操作失败。请检查 ZIP 格式、版本和本机文件权限。'}
    }
@@ -48,7 +43,7 @@
    cleanup=null;panel?.remove();panel=null;
    scroller?.removeAttribute('data-ael-covered');
    section?.parentElement?.removeAttribute('data-ael-active');
-   entry?.removeAttribute('aria-current');
+   if(entry)selectEntry(entry,false);
  }
  function openSettings(id){
    leave();
@@ -59,8 +54,15 @@
    const page=pages.get(id);
    try{cleanup=page.show(panel)}catch(err){leave();console.error('[AEL]',id,err);return}
    scroller.setAttribute('data-ael-covered','');
-   entry=page.button;entry.setAttribute('aria-current','page');
+   entry=page.button;selectEntry(entry,true);
    section.parentElement.setAttribute('data-ael-active','');
+ }
+ function selectEntry(button,active){
+   if(active)button.setAttribute('aria-current','page');else button.removeAttribute('aria-current');
+   button.classList.toggle('bg-sidebar-secondary',active);
+   button.classList.toggle('hover:bg-sidebar-muted',!active);
+   button.firstElementChild.setAttribute('class','shrink-0 transition-colors '+(active?'text-foreground':'text-muted-foreground group-hover/nav-item:text-foreground'));
+   button.lastElementChild.className='transition-colors select-none truncate flex-1 '+(active?'text-foreground':'text-secondary-foreground group-hover/nav-item:text-foreground');
  }
  function mount(){
    const nav=document.querySelector('[data-testid="settings-sidebar"]')?.firstElementChild;
@@ -73,12 +75,19 @@
    const group=header?.parentElement.nextElementSibling;
    if(!group)return;
    section=document.createElement('div');group.after(section);
-   el(section,'style','[data-ael-covered]{display:none!important}[data-ael-active] [data-testid^="settings-nav-item-"][aria-current]{background:transparent!important}.ael-entry{display:flex;align-items:center;gap:9px;padding:7px 10px;margin:0 8px;width:calc(100% - 16px);border-radius:7px;font-size:13px;cursor:pointer;color:inherit}.ael-entry:hover,.ael-entry[aria-current]{background:color-mix(in srgb,currentColor 9%,transparent)}');
+   section.className='flex flex-col gap-1';
+   el(section,'style','[data-ael-covered]{display:none!important}[data-ael-active] [data-testid^="settings-nav-item-"][aria-current]{background:transparent!important}');
    el(el(section,'div','',header.parentElement.className),'h2','扩展',header.className);
+   const items=el(section,'div','','flex flex-col gap-0.5');
    for(const [id,page] of pages){
-     page.button=btn(section,page.name,()=>openSettings(id),'ael-entry');
-     const icon=el(page.button,'span',id==='manager'?'⚙':'◫');
-     icon.setAttribute('aria-hidden','true');page.button.prepend(icon);
+     const wrap=el(items,'div','','relative group/nav-item mx-2');
+     const b=page.button=btn(wrap,'',()=>openSettings(id),'ael-entry flex items-center gap-1.5 w-full px-2 py-1 rounded-lg cursor-pointer border-none text-left transition-all outline-none');
+     const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+     for(const [k,v] of Object.entries({width:16,height:16,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor','stroke-width':1.8,'stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':true}))svg.setAttribute(k,v);
+     const path=document.createElementNS(svg.namespaceURI,'path');
+     path.setAttribute('d',id==='manager'?'M4 4h5a3 3 0 0 1 6 0h5v5a3 3 0 0 1 0 6v5h-6a3 3 0 0 0-6 0H4v-5a3 3 0 0 0 0-6Z':'M5 4h14q2 0 2 2v10q0 2-2 2H9l-6 4V6q0-2 2-2ZM8 9h8m-8 4h5');
+     svg.append(path);b.append(svg);el(b,'span',page.name);
+     selectEntry(b,false);
    }
  }
  async function start(){

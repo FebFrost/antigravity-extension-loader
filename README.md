@@ -1,15 +1,40 @@
 # Antigravity Extension Loader
 
-AEL 是面向 Windows 版 Antigravity 独立客户端的非官方扩展加载器。当前适配 **Antigravity 2.43.1、Node.js 24、Windows PowerShell 5.1**。首次安装会备份并修改 `app.asar`。此后安装、更新或停用业务扩展只会改变本机的扩展目录和注册表文件。
+**在 Antigravity 的设置里安装、更新和停用扩展。** 安装一次 AEL 后，每次添加新扩展只需选择 ZIP，原有扩展可以继续使用。
 
-![扩展管理在中文客户端中的运行截图](docs/manager.jpg)
+![扩展管理功能示意图。一次安装加载器，在同一页面管理多个扩展。](docs/overview.png)
 
-截图中的「会话文件增强」由用户单独提供。仓库只附带「对话管理」v2.0.0。
+[下载安装包](https://github.com/FebFrost/antigravity-extension-loader/archive/refs/tags/v1.0.1.zip) · [安装与迁移](#安装与迁移) · [实机截图](docs/manager.jpg) · [开发文档](docs/extensions.md)
+
+AEL v1.0.1 是面向 **Windows 版 Antigravity 2.43.1 独立客户端** 的非官方加载器，需要 Node.js 24 和 Windows PowerShell 5.1。首次安装会备份并修改 `app.asar`。之后业务扩展的变更保存在客户端归档之外，完全退出并重启后生效。
+
+## 用扩展解决两个日常问题
+
+### 同一项目的对话散落在多个工作区
+
+随附的 **对话管理 v2.0.1** 支持把不同工作区的对话拖到同一个项目里，保留各自的工作区。点「已中断」可以集中查看需要继续的任务。点标题只查看记录，点红色感叹号会在原对话发送「继续」，可能消耗模型额度。
+
+![对话管理功能示意图。把关卡、角色和官网对话按项目分组，在已中断标签中继续任务。](docs/projects.png)
+
+### 对话里提到了文件，还要到资源管理器里找
+
+另行安装 **会话文件增强 v1.0.4** 后，可以右键点击对话里的本地文件标签，复制路径、打开所在文件夹或另存为。此第三方扩展未包含在安装包中。
+
+![第三方扩展功能示意图。右键点击文件标签即可复制路径或另存为。](docs/files.png)
+
+以上三张为 AI 生成的功能示意图。展开下方截图可查看实际界面。
+
+<details>
+<summary>查看 Windows 客户端实机截图</summary>
+
+![中文客户端的扩展管理页，分别显示会话文件增强和对话管理的版本及状态](docs/manager.jpg)
+
+</details>
 
 ## 安装与迁移
 
-1. 下载[仓库 ZIP](https://github.com/FebFrost/antigravity-extension-loader/archive/refs/heads/main.zip) 并解压到独立目录。先保存工作，从托盘完全退出 Antigravity。
-2. 如果已安装独立补丁，先用原安装包的回滚脚本恢复同版本的原始客户端。多个旧补丁请按安装顺序的逆序回滚。不要用其他版本的备份覆盖客户端。
+1. 下载 [AEL v1.0.1 ZIP](https://github.com/FebFrost/antigravity-extension-loader/archive/refs/tags/v1.0.1.zip) 并解压到独立目录。先保存工作，从托盘完全退出 Antigravity。
+2. 如果已安装旧版 AEL 或独立补丁，先用原安装包的回滚脚本恢复同版本的原始客户端。多个旧补丁请按安装顺序的逆序回滚。不要用其他版本的备份覆盖客户端。
 3. 双击 `Install.cmd`。它构建 Loader，注册随附的对话管理扩展并替换客户端归档。保留此目录和本机备份以便回滚。不要公开生成的 build 目录。
 4. 启动客户端，在 **设置 → 扩展 → 扩展管理** 查看已加载扩展。点「安装扩展」选择受信任的扩展 ZIP。安装相同 ID 的包将更新该扩展并保留其启停状态。
 5. 完全退出客户端再启动，让安装、启停或卸载生效。「卸载」会取消注册，保留版本缓存和业务数据。
@@ -18,9 +43,9 @@ AEL 是面向 Windows 版 Antigravity 独立客户端的非官方扩展加载器
 
 ### 对话管理
 
-在「设置 → 扩展 → 对话管理」调整工作区、自动收纳、颜色、拖动、完成与中断提醒。红色感叹号会向原对话发送「继续」，可能消耗模型额度。仅查看记录时请点击标题。[已有功能图解](https://github.com/FebFrost/antigravity-conversation-manager/blob/v1.4.0/docs/guide.md)
+在「设置 → 扩展 → 对话管理」调整工作区、自动收纳、颜色、拖动、完成与中断提醒。[已有功能图解](https://github.com/FebFrost/antigravity-conversation-manager/blob/v1.4.0/docs/guide.md)
 
-v2.0.0 沿用独立版 v1.4.0 的分组文件 `local-projects-v1.json` 和偏好文件 `conversation-manager-settings.json`。两者都在 `%APPDATA%\Antigravity` 下，无需转换。项目文件含有对话标题与工作区路径，请勿公开。对话管理页的开关控制侧栏，扩展管理页的「停用」会在下次启动时停止加载整个扩展。
+v2.0.1 沿用独立版 v1.4.0 的分组文件 `local-projects-v1.json` 和偏好文件 `conversation-manager-settings.json`。两者都在 `%APPDATA%\Antigravity` 下，无需转换。项目文件含有对话标题与工作区路径，请勿公开。对话管理页的开关控制侧栏，扩展管理页的「停用」会在下次启动时停止加载整个扩展。
 
 ### 旧版 ZIP 兼容
 
