@@ -1,0 +1,7 @@
+build/
+*.asar
+*.backup
+*.zip
+__pycache__/
+*.log
+node_modules/

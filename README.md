@@ -1,0 +1,48 @@
+# Antigravity Extension Loader
+
+AEL 是面向 Windows 版 Antigravity 独立客户端的非官方扩展加载器。当前适配 **Antigravity 2.43.1、Node.js 24、Windows PowerShell 5.1**。首次安装会备份并修改 `app.asar`。此后安装、更新或停用业务扩展只会改变本机的扩展目录和注册表文件。
+
+![扩展管理在中文客户端中的运行截图](docs/manager.jpg)
+
+截图中的「会话文件增强」由用户单独提供。仓库只附带「对话管理」v2.0.0。
+
+## 安装与迁移
+
+1. 下载[仓库 ZIP](https://github.com/FebFrost/antigravity-extension-loader/archive/refs/heads/main.zip) 并解压到独立目录。先保存工作，从托盘完全退出 Antigravity。
+2. 如果已安装独立补丁，先用原安装包的回滚脚本恢复同版本的原始客户端。多个旧补丁请按安装顺序的逆序回滚。不要用其他版本的备份覆盖客户端。
+3. 双击 `Install.cmd`。它构建 Loader，注册随附的对话管理扩展并替换客户端归档。保留此目录和本机备份以便回滚。不要公开生成的 build 目录。
+4. 启动客户端，在 **设置 → 扩展 → 扩展管理** 查看已加载扩展。点「安装扩展」选择受信任的扩展 ZIP。安装相同 ID 的包将更新该扩展并保留其启停状态。
+5. 完全退出客户端再启动，让安装、启停或卸载生效。「卸载」会取消注册，保留版本缓存和业务数据。
+
+**信任边界**　扩展可运行本机代码、访问文件与网络。AEL 没有权限沙箱或发布者签名验证。内容哈希用于检测变更，无法证明来源可信。请先核对来源并审查代码。
+
+### 对话管理
+
+在「设置 → 扩展 → 对话管理」调整工作区、自动收纳、颜色、拖动、完成与中断提醒。红色感叹号会向原对话发送「继续」，可能消耗模型额度。仅查看记录时请点击标题。[已有功能图解](https://github.com/FebFrost/antigravity-conversation-manager/blob/v1.4.0/docs/guide.md)
+
+v2.0.0 沿用独立版 v1.4.0 的分组文件 `local-projects-v1.json` 和偏好文件 `conversation-manager-settings.json`。两者都在 `%APPDATA%\Antigravity` 下，无需转换。项目文件含有对话标题与工作区路径，请勿公开。对话管理页的开关控制侧栏，扩展管理页的「停用」会在下次启动时停止加载整个扩展。
+
+### 旧版 ZIP 兼容
+
+「会话文件增强 v1.0.4 Windows」的特定原包可直接通过「安装扩展」导入。适配器核对归档 SHA-256 后为其生成清单，读取两个入口脚本，跳过原安装器。原作者的版本列表截至 2.41.2，本项目的兼容验证针对 2.43.1。重新打包的 ZIP、其他同名版本及任意旧补丁不会自动获得兼容授权。
+
+## 管理与恢复
+
+在解压后的根目录运行以下命令。CLI 安装时不会额外询问信任，请只传入已核验的目录或 ZIP。
+
+```powershell
+node cli.cjs list
+node cli.cjs install .\extensions\conversation-manager
+node cli.cjs disable febfrost.conversation-manager
+node cli.cjs enable febfrost.conversation-manager
+node cli.cjs remove legacy.file-actions
+```
+
+- 注册清单位于 `%APPDATA%\Antigravity\AEL\registry.json`。每个扩展版本存放在以内容哈希命名的独立目录中。
+- 若启动失败，先完全退出客户端，使用 CLI 停用出问题的扩展。也可在启动进程的环境中设置 `AEL_SAFE_MODE=1`，仅启动 Loader。
+- 退出客户端后双击本次安装目录的 `Rollback.cmd`，恢复此次安装前的原始客户端。回滚不会删除扩展和对话数据。若要返回独立版，请在回滚后使用原独立版安装包。
+- 客户端更新可能覆盖 Loader。若归档校验不一致，请停止操作，等待对应版本适配。
+
+## 开发与测试
+
+参阅[扩展格式及兼容验证](docs/extensions.md)。客户端安装器沿用[原对话管理仓库](https://github.com/FebFrost/antigravity-conversation-manager)的 patch.cjs，最初基于 Antigravity-file-actions-v1.0.4 的归档安装逻辑调整。本项目不包含官方客户端或第三方文件增强扩展。
