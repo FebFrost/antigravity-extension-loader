@@ -11,7 +11,7 @@ function fixture(t){
 }
 function boot(root){
   const handlers=new Map(),calls=[];
-  const electron={app:{getPath:()=>root},ipcMain:{handle(k,fn){
+  const electron={shell:{openExternal:async url=>calls.push(url)},app:{getPath:()=>root},ipcMain:{handle(k,fn){
     assert.ok(!handlers.has(k));handlers.set(k,fn);
   }},clipboard:{writeText:s=>calls.push(s)}};
   const dependencies={
@@ -24,6 +24,29 @@ function boot(root){
   const manager=handlers.get('ael:manager:v1');
   return {handlers,calls,manager};
 }
+test('repository links are fixed and only available to local hub frames',async t=>{
+  const {root}=fixture(t);
+  const {manager,handlers,calls}=boot(root);
+  await assert.rejects(manager({},'github'),/Local hub/);
+  const prefs=handlers.get('local-projects-v1:prefs');
+  assert.throws(()=>prefs({},'github'),/Local hub/);
+  await manager({local:true},'github','ignored');
+  await prefs({local:true},'github','ignored');
+  assert.deepEqual(calls,['https://github.com/FebFrost/antigravity-extension-loader',
+    'https://github.com/FebFrost/antigravity-conversation-manager']);
+});
+test('install the documented example package',{skip:process.platform!=='win32'},async t=>{
+  const {root,db}=fixture(t);
+  const src=path.join(__dirname,'../examples/hello');
+  const bundle=db.readPackage(src+'.zip');
+  assert.deepEqual(bundle,db.readPackage(src));
+  const {id}=db.install(bundle);
+  assert.equal(id,'example.hello');
+  const scripts=await boot(root).manager({local:true},'start');
+  assert.ok(scripts.some(script=>script.id===id));
+  db.change('remove',id);
+  assert.equal(db.entries().length,1);
+});
 test('registration, trust boundary, independent lifecycle, integrity',async t=>{
   const {root,db}=fixture(t),id='febfrost.conversation-manager';
   const {manager,handlers}=boot(root);

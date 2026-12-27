@@ -1,0 +1,7 @@
+{
+  "id": "example.hello",
+  "name": "示例扩展",
+  "version": "1.0.0",
+  "api": 1,
+  "antigravity": "2.43.1"
+}

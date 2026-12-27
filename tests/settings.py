@@ -28,16 +28,24 @@ with sync_playwright() as p:
         return structuredClone({version:1,options});
       }},webFrame:{executeJavaScript:async()=>null}});
     }""")
-    page.evaluate('''code=>{
+    example=(Path(__file__).resolve().parents[1]/'examples/hello/preload.cjs').read_text(encoding='utf8')
+    page.evaluate('''([code,example])=>{
         window.process={isMainFrame:true};
         const ipc=require().ipcRenderer,invoke=ipc.invoke;
         ipc.invoke=(channel,op,...args)=>channel!=='ael:manager:v1'?invoke(channel,op,...args):
-          op==='start'?[{id:'test.manager',code}]:[{id:'test.manager',name:'对话管理',version:'2.0.1',enabled:true,status:'已启用'}];
+          op==='github'?Promise.resolve(window.repoClicked=true):op==='start'?[{id:'example.hello',code:example},{id:'test.manager',code}]:[{id:'test.manager',name:'对话管理',version:'2.0.2',enabled:true,status:'已启用'}];
         window.require=()=>({ipcRenderer:ipc,webFrame:{executeJavaScript:async()=>null}});
-    }''',source.replace("mode:'closed'","mode:'open'"))
+    }''',[source.replace("mode:'closed'","mode:'open'"),example])
     loader=(Path(__file__).resolve().parents[1]/'preload.cjs').read_text(encoding='utf8')
     page.add_script_tag(content=loader.replace("mode:'closed'", "mode:'open'"))
     page.locator('.ael-entry').first.click()
+    page.get_by_role('button',name='GitHub ↗').click()
+    assert page.evaluate('window.repoClicked')
+    page.get_by_role('button',name='示例扩展',exact=True).click()
+    page.get_by_role('button',name='测试交互').click()
+    expect(page.get_by_text('交互正常')).to_be_visible()
+    page.locator('.ael-entry').first.click()
+    expect(page.get_by_text('交互正常')).to_have_count(0)
     page.get_by_text('设置',exact=True).click()
     nav = page.locator('.ael-entry').last
     nav.click()

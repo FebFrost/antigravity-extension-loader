@@ -24,6 +24,7 @@
   let managing=false;
   ipcMain.handle(channel,async(event,op,id)=>{
     if(!hub.isLocalHubTopFrame(event))throw Error('Local hub required');
+    if(op==='github')return require('electron').shell.openExternal('https://github.com/FebFrost/antigravity-extension-loader');
     if(op==='start')return [...running.values()];
     if(op==='list')return list();
     if(managing)throw Error('Manager busy');

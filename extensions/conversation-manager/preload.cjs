@@ -970,7 +970,7 @@
 .ael-cm button{cursor:pointer;border-radius:8px;padding:5px 10px}.ael-cm footer button{border:1px solid color-mix(in srgb,currentColor 15%,transparent)}.ael-cm button:hover{background:color-mix(in srgb,currentColor 8%,transparent)}`);
    const top=el(main,'header','','flex items-center justify-between gap-4 mb-6');
    el(top,'h2','对话管理','m-0 text-2xl font-medium truncate');
-   btn(top,'v2.0.1 ↗','查看 GitHub 版本记录',()=>ipc.invoke(prefsChannel,'releases').catch(()=>syncControls('无法打开版本页面')),'text-sm text-muted-foreground');
+   btn(top,'v2.0.2 · GitHub ↗','打开对话管理的 GitHub 仓库',()=>ipc.invoke(prefsChannel,'github').catch(()=>syncControls('无法打开对话管理仓库')),'text-sm text-muted-foreground hover:text-foreground');
    for(const [name,...rows] of sections){
      if(name!=='常规')el(main,'h3',name,'m-0 mt-6 mb-2 font-medium');
      const card=el(main,'section','','agy-card rounded-xl border border-border overflow-hidden divide-y divide-border');

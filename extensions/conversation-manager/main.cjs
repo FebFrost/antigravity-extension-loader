@@ -37,7 +37,7 @@
   }
   ipcMain.handle(prefsChannel,(event,action,patch)=>{
     if(!hub.isLocalHubTopFrame(event))throw Error('Local hub required');
-    if(action==='releases')return require('electron').shell.openExternal('https://github.com/FebFrost/antigravity-extension-loader/releases');
+    if(action==='github')return require('electron').shell.openExternal('https://github.com/FebFrost/antigravity-conversation-manager');
     const file=path.join(app.getPath('userData'),'conversation-manager-settings.json');
     const state=action!=='reset'&&fs.existsSync(file)?JSON.parse(fs.readFileSync(file,'utf8')):{version:1,options:{}};
     if(state.version!==1)throw Error('Unsupported settings version');

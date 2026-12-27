@@ -12,7 +12,12 @@
  function manager(panel){
    const main=el(panel,'main','','p-6 w-full max-w-2xl mx-auto text-foreground');
    const top=el(main,'header','','flex items-center justify-between gap-4');
-   el(top,'h2','扩展管理','m-0 font-medium text-2xl truncate');
+   const heading=el(top,'div','','flex items-center gap-3 flex-wrap');
+   el(heading,'h2','扩展管理','m-0 font-medium text-2xl truncate');
+   const repo=btn(heading,'GitHub ↗',()=>request('github').catch(()=>{
+     out.textContent='无法打开浏览器。仓库地址为 https://github.com/FebFrost/antigravity-extension-loader';
+   }),'text-sm text-muted-foreground hover:text-foreground cursor-pointer');
+   repo.title='打开 Antigravity Extension Loader 的 GitHub 仓库';
    btn(top,'安装扩展',()=>refresh('install'),'cursor-pointer bg-primary text-primary-foreground rounded-lg px-3 py-1.5 shrink-0 font-medium hover:opacity-80');
    el(main,'p','完全退出并重新启动 Antigravity 后生效。请只安装可信来源的扩展。','m-0 mt-1 text-muted-foreground');
    const out=el(main,'output','','text-muted-foreground'),list=el(main,'div','','mt-6 space-y-4');
